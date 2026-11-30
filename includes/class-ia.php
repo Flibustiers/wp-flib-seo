@@ -93,8 +93,16 @@ final class Flib_SEO_IA {
 
 	/** Une ligne de lien Markdown : « - [Titre](url) : description ». */
 	private static function ligne( $post ) {
-		$titre = str_replace( array( '[', ']' ), array( '(', ')' ), wp_strip_all_tags( get_the_title( $post ) ) );
+		// Texte brut : get_the_title() encode « & » en « &#038; ».
+		$titre = str_replace( array( '[', ']' ), array( '(', ')' ), html_entity_decode( wp_strip_all_tags( get_the_title( $post ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
 		$desc  = Flib_SEO_Contexte::desc_post( $post );
+		// Page d'accueil statique : sa description personnalisée, sinon celle des réglages, comme dans le <head>.
+		if ( (int) get_option( 'page_on_front' ) === (int) $post->ID && 'page' === get_option( 'show_on_front' ) ) {
+			$perso   = trim( (string) Flib_SEO_Options::post_meta( $post->ID, 'desc' ) );
+			$accueil = trim( (string) Flib_SEO_Options::get( 'general', 'desc_accueil' ) );
+			$desc    = '' !== $perso ? $perso : ( '' !== $accueil ? $accueil : $desc );
+		}
+		$desc = html_entity_decode( $desc, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		return '- [' . $titre . '](' . get_permalink( $post ) . ')' . ( '' !== $desc ? ' : ' . $desc : '' );
 	}
 

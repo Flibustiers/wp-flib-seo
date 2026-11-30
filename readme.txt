@@ -3,7 +3,7 @@ Contributors: lesflibustiers
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 
 Référencement léger des Flibustiers, en remplacement de Yoast : balises, indexation, plan du site, données structurées, fil d'Ariane, redirections et visibilité dans les IA.
@@ -22,6 +22,12 @@ Référencement léger des Flibustiers, en remplacement de Yoast : balises, inde
 * Import des données Yoast.
 
 == Changelog ==
+
+= 1.1.1 =
+* Page Boutique WooCommerce : titre, description, indexation et URL canonique de la page.
+* Description automatique : un espace entre les blocs.
+* Balise robots : plus de « nofollow, follow » sur un site non public.
+* llms.txt : description de l'accueil et titres sans entités HTML.
 
 = 1.1.0 =
 * Plan du site pour les visiteurs : bloc « Plan du site », shortcode [flib_plan_site] et onglet de réglages : ordre et noms des rubriques, classement par catégorie, tri, exclusion de contenus et de catégories, case « Masquer du plan du site » par contenu, colonnes.

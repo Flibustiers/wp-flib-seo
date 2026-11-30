@@ -28,7 +28,10 @@ final class Flib_SEO_Head {
 		if ( Flib_SEO_Contexte::noindex() ) {
 			unset( $robots['max-image-preview'] );
 			$robots['noindex'] = true;
-			$robots['follow']  = true;
+			// « follow » seulement si WordPress n'a pas déjà demandé « nofollow » (site non public, par exemple).
+			if ( empty( $robots['nofollow'] ) ) {
+				$robots['follow'] = true;
+			}
 		}
 		return $robots;
 	}

@@ -65,6 +65,18 @@ final class Flib_SEO_Contexte {
 		return trim( preg_replace( '/\s{2,}/u', ' ', $texte ) );
 	}
 
+	/**
+	 * Page « Boutique » de WooCommerce quand on la visite : c'est une archive de produits pour WordPress,
+	 * mais ses réglages (titre, description, indexation) sont saisis sur la page elle-même.
+	 */
+	public static function page_boutique() {
+		if ( ! function_exists( 'is_shop' ) || ! is_shop() || is_search() ) {
+			return null;
+		}
+		$page = get_post( (int) wc_get_page_id( 'shop' ) );
+		return $page instanceof WP_Post ? $page : null;
+	}
+
 	/** Variables propres à un contenu. */
 	public static function vars_post( $post ) {
 		$cat = '';
@@ -106,6 +118,8 @@ final class Flib_SEO_Contexte {
 		} elseif ( is_singular() || ( is_home() && get_option( 'page_for_posts' ) ) ) {
 			$post  = is_home() ? get_post( (int) get_option( 'page_for_posts' ) ) : get_queried_object();
 			$titre = $post instanceof WP_Post ? self::titre_post( $post ) : '';
+		} elseif ( self::page_boutique() ) {
+			$titre = self::titre_post( self::page_boutique() );
 		} elseif ( is_category() || is_tag() || is_tax() ) {
 			$term  = get_queried_object();
 			$perso = (string) Flib_SEO_Options::term_meta( $term->term_id, 'titre' );
@@ -142,6 +156,8 @@ final class Flib_SEO_Contexte {
 		}
 		$texte = has_excerpt( $post ) ? $post->post_excerpt : $post->post_content;
 		$texte = excerpt_remove_blocks( strip_shortcodes( $texte ) );
+		// Un espace après chaque fin de bloc, sinon « Titre</h2><p>Texte » donne « TitreTexte ».
+		$texte = preg_replace( '#(</(?:p|h[1-6]|li|div|td|th|figcaption|blockquote)>|<br\s*/?>)#i', '$1 ', $texte );
 		$texte = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $texte ) ) );
 		return self::couper( $texte, 155 );
 	}
@@ -176,6 +192,8 @@ final class Flib_SEO_Contexte {
 		} elseif ( is_singular() || ( is_home() && get_option( 'page_for_posts' ) ) ) {
 			$post = is_home() ? get_post( (int) get_option( 'page_for_posts' ) ) : get_queried_object();
 			$desc = $post instanceof WP_Post ? self::desc_post( $post ) : '';
+		} elseif ( self::page_boutique() ) {
+			$desc = self::desc_post( self::page_boutique() );
 		} elseif ( is_category() || is_tag() || is_tax() ) {
 			$term = get_queried_object();
 			$desc = trim( (string) Flib_SEO_Options::term_meta( $term->term_id, 'desc' ) );
@@ -218,6 +236,9 @@ final class Flib_SEO_Contexte {
 			$p = get_post( (int) get_option( 'page_for_posts' ) );
 			return $p ? self::post_noindex( $p ) : false;
 		}
+		if ( self::page_boutique() ) {
+			return (bool) Flib_SEO_Options::post_meta( self::page_boutique()->ID, 'noindex' );
+		}
 		if ( is_category() || is_tag() || is_tax() ) {
 			return self::term_noindex( get_queried_object() );
 		}
@@ -242,6 +263,9 @@ final class Flib_SEO_Contexte {
 			$url = home_url( '/' );
 		} elseif ( is_home() && get_option( 'page_for_posts' ) ) {
 			$url = get_permalink( (int) get_option( 'page_for_posts' ) );
+		} elseif ( self::page_boutique() ) {
+			$perso = trim( (string) Flib_SEO_Options::post_meta( self::page_boutique()->ID, 'canonique' ) );
+			$url   = '' !== $perso ? $perso : get_permalink( self::page_boutique() );
 		} elseif ( is_category() || is_tag() || is_tax() ) {
 			$url = get_term_link( get_queried_object() );
 		} elseif ( is_post_type_archive() ) {

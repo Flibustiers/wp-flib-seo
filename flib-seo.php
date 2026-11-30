@@ -3,7 +3,7 @@
  * Plugin Name:       Flib'SEO
  * Plugin URI:        https://github.com/Flibustiers/wp-flib-seo
  * Description:       Référencement léger des Flibustiers : balises title et description, indexation, plan du site (XML et page visiteurs), données structurées, partage social, fil d'Ariane, redirections 301 et visibilité dans les IA (llms.txt, robots IA). Remplace Yoast.
- * Version:           1.1.0
+ * Version:           1.1.1
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Author:            Les Flibustiers
@@ -19,7 +19,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'FLIB_SEO_VERSION', '1.1.0' );
+define( 'FLIB_SEO_VERSION', '1.1.1' );
 define( 'FLIB_SEO_FILE', __FILE__ );
 define( 'FLIB_SEO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'FLIB_SEO_URL', plugin_dir_url( __FILE__ ) );
